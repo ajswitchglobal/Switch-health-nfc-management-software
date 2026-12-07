@@ -1,4 +1,4 @@
-'use client'
+  'use client'
 
 import { useEffect, useMemo, useRef, useState, type ComponentType, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
 import {
@@ -58,6 +58,7 @@ type Patient = {
   name: string
   initials: string
   number: string
+  nin: string
   card: string
   blood: BloodGroup
   status: PatientStatus
@@ -126,6 +127,7 @@ type QueueTicket = {
   number: string
   patientNumber: string
   patientName: string
+  card: string
   reason: VisitReason
   department: Department
   status: TicketStatus
@@ -173,6 +175,7 @@ const seedPatients: Patient[] = [
     name: 'David Chukwu',
     initials: 'DC',
     number: 'SH-8F42K',
+    nin: '23456789012',
     card: 'SH-NFC-004821',
     blood: 'O+',
     status: 'Active',
@@ -194,6 +197,7 @@ const seedPatients: Patient[] = [
     name: 'Amaka Bello',
     initials: 'AB',
     number: 'SH-2K91P',
+    nin: '23456789013',
     card: 'SH-NFC-004822',
     blood: 'A+',
     status: 'Active',
@@ -215,6 +219,7 @@ const seedPatients: Patient[] = [
     name: 'John Obi',
     initials: 'JO',
     number: 'SH-7L31A',
+    nin: '23456789014',
     card: 'Not assigned',
     blood: 'B+',
     status: 'Pending',
@@ -234,6 +239,7 @@ const seedPatients: Patient[] = [
     name: 'Daniel Okafor',
     initials: 'DO',
     number: 'SH-9M22Q',
+    nin: '23456789015',
     card: 'SH-NFC-004823',
     blood: 'AB+',
     status: 'Active',
@@ -253,6 +259,7 @@ const seedPatients: Patient[] = [
     name: 'Sarah Ibrahim',
     initials: 'SI',
     number: 'SH-4D15R',
+    nin: '23456789016',
     card: 'SH-NFC-004824',
     blood: 'O-',
     status: 'Suspended',
@@ -278,6 +285,7 @@ const networkCardholders: NetworkCardholder[] = [
     initials: 'FL',
     number: 'SH-3N88T',
     card: 'SH-NFC-110204',
+    nin: '23456789021',
     blood: 'O+',
     status: 'Active',
     updated: 'Network',
@@ -301,6 +309,7 @@ const networkCardholders: NetworkCardholder[] = [
     initials: 'CE',
     number: 'SH-6P10C',
     card: 'SH-NFC-110311',
+    nin: '23456789022',
     blood: 'A+',
     status: 'Active',
     updated: 'Network',
@@ -324,6 +333,7 @@ const networkCardholders: NetworkCardholder[] = [
     initials: 'BA',
     number: 'SH-1H55W',
     card: 'SH-NFC-110428',
+    nin: '23456789023',
     blood: 'B+',
     status: 'Active',
     updated: 'Network',
@@ -346,6 +356,7 @@ const networkCardholders: NetworkCardholder[] = [
     initials: 'YG',
     number: 'SH-5R72M',
     card: 'SH-NFC-110509',
+    nin: '23456789024',
     blood: 'O-',
     status: 'Active',
     updated: 'Network',
@@ -378,10 +389,10 @@ const seedEvents: ActivityEvent[] = [
 const seedAvailableCards = ['SH-NFC-004825', 'SH-NFC-004826', 'SH-NFC-004827', 'SH-NFC-004828']
 
 const seedQueue: QueueTicket[] = [
-  { id: 'q1', number: 'OPD-014', patientNumber: 'SH-2K91P', patientName: 'Amaka Bello', reason: 'Follow-up', department: 'OPD', status: 'Serving', waitMins: 0, createdAt: '08:12', notes: 'BP check' },
-  { id: 'q2', number: 'OPD-015', patientNumber: 'SH-8F42K', patientName: 'David Chukwu', reason: 'General consultation', department: 'OPD', status: 'Waiting', waitMins: 12, createdAt: '08:24', notes: '' },
-  { id: 'q3', number: 'LAB-006', patientNumber: 'SH-7L31A', patientName: 'John Obi', reason: 'Lab / diagnostics', department: 'Laboratory', status: 'Waiting', waitMins: 18, createdAt: '08:31', notes: 'Fasting glucose' },
-  { id: 'q4', number: 'PHM-003', patientNumber: 'SH-9M22Q', patientName: 'Daniel Okafor', reason: 'Pharmacy refill', department: 'Pharmacy', status: 'Waiting', waitMins: 8, createdAt: '08:40', notes: '' },
+  { id: 'q1', number: 'OPD-014', patientNumber: 'SH-2K91P', patientName: 'Amaka Bello', card: 'SH-NFC-004822', reason: 'Follow-up', department: 'OPD', status: 'Serving', waitMins: 0, createdAt: '08:12', notes: 'BP check' },
+  { id: 'q2', number: 'OPD-015', patientNumber: 'SH-8F42K', patientName: 'David Chukwu', card: 'SH-NFC-004821', reason: 'General consultation', department: 'OPD', status: 'Waiting', waitMins: 12, createdAt: '08:24', notes: '' },
+  { id: 'q3', number: 'LAB-006', patientNumber: 'SH-7L31A', patientName: 'John Obi', card: 'Not assigned', reason: 'Lab / diagnostics', department: 'Laboratory', status: 'Waiting', waitMins: 18, createdAt: '08:31', notes: 'Fasting glucose' },
+  { id: 'q4', number: 'PHM-003', patientNumber: 'SH-9M22Q', patientName: 'Daniel Okafor', card: 'SH-NFC-004823', reason: 'Pharmacy refill', department: 'Pharmacy', status: 'Waiting', waitMins: 8, createdAt: '08:40', notes: '' },
 ]
 
 const seedAppointments: Appointment[] = [
@@ -481,6 +492,7 @@ function todayKey() {
 function normalizePatient(patient: Patient): Patient {
   return {
     ...patient,
+    nin: patient.nin ?? '',
     originHospital: patient.originHospital || HOME_HOSPITAL,
     imported: Boolean(patient.imported),
     visitHistory: patient.visitHistory ?? [],
@@ -491,7 +503,7 @@ function normalizePatient(patient: Patient): Patient {
 function lookupNetworkCardholder(query: string) {
   const key = query.trim().toUpperCase().replace(/\s+/g, '')
   if (!key) return null
-  return networkCardholders.find(person => person.lookupIds.some(id => id.replace(/\s+/g, '').toUpperCase() === key) || person.number.replace(/\s+/g, '').toUpperCase() === key || person.card.replace(/\s+/g, '').toUpperCase() === key) ?? null
+  return networkCardholders.find(person => person.lookupIds.some(id => id.replace(/\s+/g, '').toUpperCase() === key) || person.number.replace(/\s+/g, '').toUpperCase() === key || person.card.replace(/\s+/g, '').toUpperCase() === key || person.nin === key) ?? null
 }
 
 function greeting() {
@@ -595,12 +607,14 @@ function Sidebar({
   collapsed,
   setCollapsed,
   hospital,
+  staff,
 }: {
   page: Page
   setPage: (p: Page) => void
   collapsed: boolean
   setCollapsed: (v: boolean) => void
   hospital: string
+  staff: StaffMember
 }) {
   return (
     <aside className={`${collapsed ? 'w-[76px]' : 'w-[248px]'} sticky top-0 hidden h-screen shrink-0 flex-col border-r border-border bg-card px-3 py-5 transition-all md:flex`}>
@@ -611,7 +625,13 @@ function Sidebar({
         </button>
       </div>
       <nav className="flex flex-1 flex-col gap-1">
-        {navItems.map(([label, Icon]) => (
+        {navItems
+          .filter(
+            ([label]) =>
+              label !== 'Staff' ||
+              (staff.role !== 'Records Officer' && staff.role !== 'NFC Desk'),
+          )
+          .map(([label, Icon]) => (
           <button
             key={label}
             onClick={() => setPage(label)}
@@ -1019,6 +1039,7 @@ function Register({
   const [name, setName] = useState('')
   const [dob, setDob] = useState('1992-06-18')
   const [phone, setPhone] = useState('+234 ')
+  const [nin, setNin] = useState('')
   const [blood, setBlood] = useState<BloodGroup>('O+')
   const [condition, setCondition] = useState('')
   const [allergies, setAllergies] = useState('')
@@ -1059,6 +1080,7 @@ function Register({
               setDone(false)
               setStep(1)
               setName('')
+              setNin('')
               setRecords([])
             }}
             className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium"
@@ -1101,6 +1123,7 @@ function Register({
             <Field label="Full name"><TextInput value={name} onChange={e => setName(e.target.value)} placeholder="e.g. David Chukwu" /></Field>
             <Field label="Date of birth"><TextInput type="date" value={dob} onChange={e => setDob(e.target.value)} /></Field>
             <Field label="Phone number"><TextInput value={phone} onChange={e => setPhone(e.target.value)} placeholder="+234 800 000 0000" /></Field>
+            <Field label="NIN (11 digits)"><TextInput value={nin} onChange={e => setNin(e.target.value.replace(/\D/g, ''))} placeholder="23456789012" maxLength={11} /></Field>
             <Field label="Blood group">
               <SelectInput value={blood} onChange={e => setBlood(e.target.value as BloodGroup)}>
                 {bloodOptions.map(option => <option key={option}>{option}</option>)}
@@ -1133,6 +1156,7 @@ function Register({
             <p><span className="text-muted-foreground">Blood:</span> {blood}</p>
             <p><span className="text-muted-foreground">Condition:</span> {condition || 'None recorded'}</p>
             <p><span className="text-muted-foreground">Allergies:</span> {allergies || 'None recorded'}</p>
+            <p><span className="text-muted-foreground">NIN:</span> {nin || 'Not provided'}</p>
             <p className="sm:col-span-2"><span className="text-muted-foreground">Emergency:</span> {emergencyContact || 'On file later'}</p>
             <p className="sm:col-span-2"><span className="text-muted-foreground">NFC card:</span> {nextCard}</p>
           </div>
@@ -1146,6 +1170,7 @@ function Register({
                 return
               }
               const number = randomSwitchNumber()
+              if (nin && !/^\d{11}$/.test(nin)) return
               const patient: Patient = {
                 name: name.trim() || 'New Patient',
                 initials: patientInitials(name) || 'NP',
@@ -1156,6 +1181,7 @@ function Register({
                 updated: 'Just now',
                 tone: avatarTones[Math.floor(Math.random() * avatarTones.length)],
                 phone: phone.trim() || 'Not provided',
+                nin: nin.trim() || 'Not provided',
                 dob,
                 condition: condition.trim() || 'None recorded',
                 allergies: allergies.trim() || 'None recorded',
@@ -1192,6 +1218,7 @@ function ImportSwitchPatient({
 }) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [query, setQuery] = useState('')
+  const [ninQuery, setNinQuery] = useState('')
   const [error, setError] = useState('')
   const [found, setFound] = useState<NetworkCardholder | null>(null)
   const [saved, setSaved] = useState<Patient | null>(null)
@@ -1200,6 +1227,23 @@ function ImportSwitchPatient({
     const match = lookupNetworkCardholder(query)
     if (!match) {
       setError('No Switch record found. Check the Switch ID or NFC number and try again.')
+      setFound(null)
+      return
+    }
+    setError('')
+    setFound(match)
+    setStep(2)
+  }
+
+  const lookupByNin = () => {
+    if (!/^\d{11}$/.test(ninQuery)) {
+      setError('NIN must be exactly 11 digits')
+      setFound(null)
+      return
+    }
+    const match = lookupNetworkCardholder(ninQuery)
+    if (!match) {
+      setError('No Switch record found with that NIN')
       setFound(null)
       return
     }
@@ -1263,8 +1307,12 @@ function ImportSwitchPatient({
             <TextInput value={query} onChange={e => setQuery(e.target.value)} placeholder="e.g. SH-3N88T or SH-NFC-110204" className="font-mono" />
             <button onClick={lookup} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground">Look up</button>
           </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+            <TextInput value={ninQuery} onChange={e => setNinQuery(e.target.value.replace(/\D/g, ''))} placeholder="Search by NIN (11 digits)" className="font-mono" maxLength={11} />
+            <button onClick={lookupByNin} className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground">Find by NIN</button>
+          </div>
           {error && <p className="mt-3 text-sm text-rose-600">{error}</p>}
-          <p className="mt-4 text-xs text-muted-foreground">Network examples: SH-3N88T, SH-6P10C, SH-1H55W, SH-5R72M</p>
+          <p className="mt-4 text-xs text-muted-foreground">Network examples: SH-3N88T, SH-6P10C, SH-1H55W, SH-5R72M · NIN: 23456789012</p>
         </div>
       )}
 
@@ -1624,6 +1672,84 @@ function Nfc({
   )
 }
 
+function NfcScanModal({
+  open,
+  patient,
+  availableCards,
+  onConfirm,
+  onCancel,
+}: {
+  open: boolean
+  patient: Patient
+  availableCards: string[]
+  onConfirm: (card: string) => void
+  onCancel: () => void
+}) {
+  const [scanned, setScanned] = useState('')
+  const [error, setError] = useState('')
+  const [scanning, setScanning] = useState(false)
+
+  const validate = () => {
+    const value = scanned.trim().toUpperCase()
+    if (!/^SH-NFC-\d{6}$/.test(value)) return 'Enter a valid NFC card number (e.g. SH-NFC-004825)'
+    const hasAssignedCard = patient.card && patient.card !== 'Not assigned'
+    if (hasAssignedCard && value !== patient.card) return 'Scanned card is not assigned to this patient'
+    if (!hasAssignedCard && !availableCards.includes(value)) return 'Card is not in the available NFC pool'
+    return null
+  }
+
+  const handleConfirm = () => {
+    const problem = validate()
+    if (problem) {
+      setError(problem)
+      return
+    }
+    setScanning(true)
+    setTimeout(() => {
+      setScanning(false)
+      onConfirm(scanned.trim().toUpperCase())
+    }, 500)
+  }
+
+  if (!open) return null
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="nfc-scan-title" onClick={onCancel}>
+      <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+        <div className="flex items-center gap-2 mb-2">
+          <CreditCard className="size-5 text-primary" />
+          <h2 id="nfc-scan-title" className="font-semibold">Scan NFC Card</h2>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">Tap or scan the patient&apos;s Switch Health NFC card before the ticket is issued.</p>
+        <div className="mt-5 flex flex-col gap-2">
+          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">NFC card number</label>
+          <input
+            autoFocus
+            value={scanned}
+            onChange={e => {
+              setScanned(e.target.value)
+              setError('')
+            }}
+            placeholder="SH-NFC-004825"
+            className="rounded-xl border px-3 py-2.5 text-sm focus-2:ring-2 focus-2:ring-primary"
+          />
+          {error && <p className="mt-1 text-xs text-destructive">{error}</p>}
+          <p className="text-xs text-muted-foreground">
+            {patient.card && patient.card !== 'Not assigned' ? `Assigned card: ${patient.card}` : 'No card assigned — scan a card from the available pool.'}
+          </p>
+        </div>
+        <div className="mt-6 flex items-center justify-end gap-2">
+          <button onClick={onCancel} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium">Cancel</button>
+          <button onClick={handleConfirm} disabled={scanning} className={`rounded-xl px-4 py-2.5 text-sm font-medium text-primary-foreground ${scanning ? 'bg-primary/20' : 'bg-primary'}`}>
+            {scanning ? <ScanLine className="size-4 animate-spin" /> : <Check className="size-4" />}{' '}
+            Confirm scan
+          </button>
+        </div>
+      </section>
+    </div>
+  )
+}
+
 function Emergency({
   patients,
   onOpen,
@@ -1631,14 +1757,24 @@ function Emergency({
   patients: Patient[]
   onOpen: (patient: Patient) => void
 }) {
+  const [emergencySearch, setEmergencySearch] = useState('')
+  const filtered = patients.filter(p => {
+    const q = emergencySearch.toLowerCase().trim()
+    if (!q) return true
+    return p.name.toLowerCase().includes(q) || p.number.toLowerCase().includes(q) || p.nin.toLowerCase().includes(q)
+  })
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Emergency Profiles</h1>
         <p className="mt-1 text-sm text-muted-foreground">Open a full patient page, choose the reason for visit, then check them into the line.</p>
       </div>
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+        <TextInput value={emergencySearch} onChange={e => setEmergencySearch(e.target.value)} placeholder="Search by name, ID, or NIN" className="flex-1" />
+        <button onClick={() => setEmergencySearch('')} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium text-muted-foreground hover:bg-muted">Clear</button>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {patients.map(p => (
+        {filtered.map(p => (
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm" key={p.number}>
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
@@ -1901,6 +2037,7 @@ function QueueBoard({
   onOpen,
   onWalkIn,
   onAppointmentCheckIn,
+  onCancelAppointment,
 }: {
   queue: QueueTicket[]
   appointments: Appointment[]
@@ -1909,13 +2046,17 @@ function QueueBoard({
   onComplete: (id: string) => void
   onSkip: (id: string) => void
   onOpen: (patient: Patient) => void
-  onWalkIn: (patient: Patient, reason: VisitReason) => void
+  onWalkIn: (patient: Patient, reason: VisitReason, card?: string) => void
   onAppointmentCheckIn: (id: string) => void
+  onCancelAppointment: (id: string) => void
 }) {
   const [dept, setDept] = useState<Department | 'All'>('All')
   const [walkIn, setWalkIn] = useState(patients[0]?.number ?? '')
   const [walkReason, setWalkReason] = useState<VisitReason>('General consultation')
   const [tab, setTab] = useState<'line' | 'appointments'>('line')
+  const [nfcScanOpen, setNfcScanOpen] = useState(false)
+  const [scannedCard, setScannedCard] = useState('')
+  const [cancelAppt, setCancelAppt] = useState<Appointment | null>(null)
   const live = queue.filter(t => t.status !== 'Completed')
   const visible = live.filter(t => dept === 'All' || t.department === dept)
   const serving = visible.filter(t => t.status === 'Serving')
@@ -1925,7 +2066,8 @@ function QueueBoard({
   const avgWait = waiting.length ? Math.round(waiting.reduce((sum, t) => sum + t.waitMins, 0) / waiting.length) : 0
 
   return (
-    <div className="flex flex-col gap-6">
+    <>
+      <div className="flex flex-col gap-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Smart appointments &amp; line</h1>
@@ -1973,14 +2115,39 @@ function QueueBoard({
                 {visitReasons.map(item => <option key={item}>{item}</option>)}
               </SelectInput>
               <button
-                onClick={() => {
-                  const patient = patients.find(p => p.number === walkIn)
-                  if (patient) onWalkIn(patient, walkReason)
-                }}
+                onClick={() => setNfcScanOpen(true)}
                 className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
               >
-                Issue ticket
+                Scan card & issue
               </button>
+              {nfcScanOpen && (
+                <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
+                  <TextInput
+                    value={scannedCard}
+                    onChange={e => setScannedCard(e.target.value.toUpperCase())}
+                    placeholder="Scan or enter NFC card (SH-NFC-XXXXXX)"
+                    className="flex-1 font-mono"
+                    maxLength={13}
+                  />
+                  <button
+                    onClick={() => {
+                      const patient = patients.find(p => p.number === walkIn)
+                      if (patient) onWalkIn(patient, walkReason, scannedCard || undefined)
+                      setNfcScanOpen(false)
+                      setScannedCard('')
+                    }}
+                    className="rounded-xl bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
+                  >
+                    Issue ticket with card
+                  </button>
+                  <button
+                    onClick={() => { setNfcScanOpen(false); setScannedCard('') }}
+                    className="text-xs text-muted-foreground hover:text-foreground"
+                  >
+                    Cancel scan
+                  </button>
+                </div>
+              )}
             </div>
           </section>
           <div className="grid gap-4 lg:grid-cols-2">
@@ -2080,7 +2247,13 @@ function QueueBoard({
                       </td>
                       <td className="px-5 py-4">
                         {appt.status === 'Scheduled' && (
-                          <button onClick={() => onAppointmentCheckIn(appt.id)} className="text-xs font-medium text-primary">Check in</button>
+                          <>
+                            <button onClick={() => onAppointmentCheckIn(appt.id)} className="text-xs font-medium text-primary">Check in</button>
+                            <button onClick={() => { setCancelAppt(appt) }} className="ml-2 text-xs font-medium text-rose-600 hover:text-rose-700">Cancel</button>
+                          </>
+                        )}
+                        {appt.status === 'Checked in' && (
+                          <button onClick={() => { setCancelAppt(appt) }} className="text-xs font-medium text-rose-600 hover:text-rose-700">Cancel</button>
                         )}
                       </td>
                     </tr>
@@ -2095,14 +2268,33 @@ function QueueBoard({
                 <p className="font-medium">{appt.patientName}</p>
                 <p className="text-xs text-muted-foreground">{appt.reason} · {appt.date} {appt.time}</p>
                 {appt.status === 'Scheduled' && (
-                  <button onClick={() => onAppointmentCheckIn(appt.id)} className="mt-2 text-xs font-medium text-primary">Check in to line</button>
+                  <>
+                    <button onClick={() => onAppointmentCheckIn(appt.id)} className="mt-2 text-xs font-medium text-primary">Check in to line</button>
+                    <button onClick={() => { setCancelAppt(appt) }} className="mt-2 text-xs font-medium text-rose-600 hover:text-rose-700">Cancel</button>
+                  </>
+                )}
+                {appt.status === 'Checked in' && (
+                  <button onClick={() => { setCancelAppt(appt) }} className="mt-2 text-xs font-medium text-rose-600 hover:text-rose-700">Cancel</button>
                 )}
               </div>
             ))}
           </div>
         </section>
       )}
-    </div>
+      </div>
+    {cancelAppt && (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setCancelAppt(null)}>
+        <section className="w-full max-w-md rounded-2xl border border-border bg-card p-6 shadow-xl" onClick={e => e.stopPropagation()}>
+          <h2 className="font-semibold">Cancel appointment</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Cancel {cancelAppt.patientName}&apos;s {cancelAppt.status.toLowerCase()} appointment for {cancelAppt.date} at {cancelAppt.time}?</p>
+          <div className="mt-6 flex items-center justify-end gap-2">
+            <button onClick={() => setCancelAppt(null)} className="rounded-xl border border-border px-4 py-2.5 text-sm font-medium">No</button>
+            <button onClick={() => { onCancelAppointment(cancelAppt.id); setCancelAppt(null) }} className="rounded-xl bg-rose-50 px-4 py-2.5 text-sm font-medium text-rose-700 hover:bg-rose-100">Yes, cancel</button>
+          </div>
+        </section>
+      </div>
+    )}
+    </>
   )
 }
 
@@ -2366,7 +2558,7 @@ export default function Workspace() {
     setMobileNavOpen(false)
   }
 
-  const checkInPatient = (patient: Patient, reason: VisitReason, notes = '') => {
+  const checkInPatient = (patient: Patient, reason: VisitReason, notes = '', card = '') => {
     const department = reasonDepartment[reason]
     const waitingAhead = state.queue.filter(t => t.department === department && t.status === 'Waiting').length
     const ticket: QueueTicket = {
@@ -2374,6 +2566,7 @@ export default function Workspace() {
       number: nextTicketNumber(state.queue, department),
       patientNumber: patient.number,
       patientName: patient.name,
+      card,
       reason,
       department,
       status: 'Waiting',
@@ -2529,7 +2722,7 @@ export default function Workspace() {
           appointments={state.appointments}
           patients={state.patients}
           onOpen={openPatient}
-          onWalkIn={(patient, reason) => { checkInPatient(patient, reason) }}
+          onWalkIn={(patient, reason, card) => { checkInPatient(patient, reason, '', card) }}
           onCallNext={department => {
             setState(current => {
               const next = current.queue.find(t => t.department === department && t.status === 'Waiting')
@@ -2570,6 +2763,7 @@ export default function Workspace() {
                     number: nextTicketNumber(current.queue, department),
                     patientNumber: patient.number,
                     patientName: patient.name,
+                    card: patient?.card ?? '',
                     reason: appt.reason,
                     department,
                     status: 'Waiting',
@@ -2585,6 +2779,18 @@ export default function Workspace() {
                 events: [logEvent('Patients', 'Appointment checked in', `${appt.patientName} · ${appt.reason}`), ...current.events],
               }
             })
+          }}
+          onCancelAppointment={id => {
+            setState(current => ({
+              ...current,
+              appointments: current.appointments.map(item =>
+                item.id === id ? { ...item, status: 'Cancelled' as const } : item,
+              ),
+              events: [
+                logEvent('Patients', 'Appointment cancelled', current.appointments.find(a => a.id === id)?.patientNumber ?? 'unknown'),
+                ...current.events,
+              ],
+            }))
           }}
         />
       )
@@ -2603,7 +2809,14 @@ export default function Workspace() {
   }, [page, state, selected, staff])
 
   const mobilePrimary: Page[] = ['Overview', 'Patients', 'Queue', 'Register Patient']
-  const mobileMore: Page[] = ['Add Switch Patient', 'Emergency Profiles', 'NFC Cards', 'Activity', 'Staff', 'Settings']
+  const mobileMore: Page[] = [
+    'Add Switch Patient',
+    'Emergency Profiles',
+    'NFC Cards',
+    'Activity',
+    ...((staff && staff.role !== 'Records Officer' && staff.role !== 'NFC Desk' ? ['Staff'] : []) as Page[]),
+    'Settings',
+  ]
 
   if (!hydrated) {
     return <div className="flex min-h-screen items-center justify-center bg-background text-sm text-muted-foreground">Loading Switch Health…</div>
@@ -2615,7 +2828,7 @@ export default function Workspace() {
 
   return (
     <div className="flex h-screen overflow-hidden bg-background text-foreground">
-      <Sidebar page={page} setPage={goTo} collapsed={collapsed} setCollapsed={setCollapsed} hospital={state.hospital} />
+      <Sidebar page={page} setPage={goTo} collapsed={collapsed} setCollapsed={setCollapsed} hospital={state.hospital} staff={staff} />
       <div className="flex min-w-0 flex-1 flex-col">
         <Topbar patients={state.patients} setPage={goTo} theme={theme} setTheme={setTheme} onOpenPatient={openPatient} staff={staff} onLogout={endShift} />
         <main className="min-h-0 flex-1 overflow-y-auto px-5 py-7 pb-24 md:px-8 md:py-9 md:pb-9">
